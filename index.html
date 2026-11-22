@@ -107,6 +107,15 @@
  .picker-head{padding:12px 14px 8px}
 }
 </style><style id="academyHomepageStyles">
+.record-color-field{grid-column:1/-1}
+.record-color-label{display:block;margin-bottom:6px;font-weight:700}
+.record-color-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
+#recordRewardFields .record-color-options label{position:relative;margin:0;cursor:pointer}
+.record-color-options input[type=radio]{position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0}
+.record-color-choice{display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:4px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.record-color-options input:checked + .record-color-choice{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.record-color-options input:focus-visible + .record-color-choice{outline:2px solid currentColor;outline-offset:2px}
+.record-color-choice .record-color-icon{position:relative;display:inline-block;width:1.2em;height:1.2em;flex:none}
 /* Academy field notes. Decorative layers never cover calculator controls. */
 :root {
   --bg:#f3f1eb; --card:#fffefa; --ink:#26394a; --muted:#6c746f;
@@ -2400,7 +2409,7 @@ function renderFirstTurnRecommendation(rem){
 }
 function recordSelection(name,type,amounts,choiceKey=name,allowRepeat=false){const clean={};colors.forEach(c=>clean[c[0]]=Math.max(0,Math.round(Number(amounts[c[0]])||0)));selectedChoices.push({id:String(nextSelectionId++),name:normalizeAcademyChoiceName(name),type,choiceKey:allowRepeat?null:normalizeAcademyChoiceName(choiceKey),amounts:clean,battleMultiplier:type==='battle'?Number(document.getElementById('mult').value):undefined,time:Date.now()});renderSelectionHistory();}
 function changeHeld(amounts,direction){colors.forEach(c=>{const input=document.getElementById('have'+c[0]);input.value=Math.max(autoExamApplied[c[0]],Math.round(val('have'+c[0])+direction*(Number(amounts[c[0]])||0)));});}
-function renderRewardFields(item){const box=document.getElementById('recordRewardFields'),m=Number(item.recordMultiplier ?? document.getElementById('mult').value);box.style.gridTemplateColumns='repeat(auto-fit,minmax(140px,1fr))';if(item.sharedAmountChoices){box.innerHTML='<div class="color-field" style="grid-column:1/-1"><label>🔴🟢🔵🟡 네 색 모두 받을 수량</label><select id="recordSharedAmount"><option value="" disabled selected>수량 선택</option>'+item.sharedAmountChoices.map(x=>'<option value="'+x+'">'+fmt(x)+'개</option>').join('')+'</select></div>';return;}if(item.brockReward){const pool=item.brockReward.colors.map(key=>colors.find(c=>c[0]===key)).filter(Boolean),amounts=item.brockReward.amounts;box.innerHTML='<div class="color-field"><label>받은 색</label><select id="recordBrockColor"><option value="">색을 선택하세요</option>'+pool.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('')+'</select></div><div class="color-field"><label>받은 수량</label><select id="recordBrockAmount" disabled><option value="">먼저 색을 선택하세요</option></select></div>';document.getElementById('recordBrockColor').addEventListener('change',event=>{const amountSelect=document.getElementById('recordBrockAmount');amountSelect.innerHTML='<option value="">수량을 선택하세요</option>'+amounts.map(x=>'<option value="'+x+'">'+fmt(x)+'개</option>').join('');amountSelect.disabled=!event.target.value;});return;}if(item.maxOutcomes&&!item.custom){const pool=colors.map(c=>{const outcome=item.maxOutcomes.find(x=>Number(x[c[0]]||0)>0);return outcome?{key:c[0],label:c[1],amount:Number(outcome[c[0]])*(item.type==='battle'?m:1)}:null;}).filter(Boolean);box.innerHTML='<div class="color-field"><label>받은 색</label><select id="recordRandomColor"><option value="">색을 선택하세요</option>'+pool.map(x=>'<option value="'+x.key+'">'+x.label+'</option>').join('')+'</select></div><div class="color-field"><label>받은 수량</label><div id="recordRandomAmount" class="value">색을 고르면 표시됩니다</div></div>';document.getElementById('recordRandomColor').addEventListener('change',event=>{const chosen=pool.find(x=>x.key===event.target.value);document.getElementById('recordRandomAmount').textContent=chosen?fmt(chosen.amount)+'개'+(item.type==='battle'?' · 배수 '+m.toFixed(1)+'× 반영':''):'색을 고르면 표시됩니다';});return;}if(item.custom){box.innerHTML=colors.map(c=>'<div class="color-field '+c[2]+'"><label>'+c[1]+' 실제 받은 개수</label><input id="record'+c[0]+'" type="number" min="0" value="0"></div>').join('');return;}const fields=[];for(const c of colors){const lo=Number((item.minValues||item.values||{})[c[0]]||0),hi=Number((item.maxValues||item.values||{})[c[0]]||0);if(!lo&&!hi)continue;let options=(item.amountChoices&&item.amountChoices[c[0]])||((lo===hi)?[lo]:[lo,hi]);options=[...new Set(options.map(Number).filter(x=>x>0))].sort((a,b)=>a-b);if(!options.length)continue;const mOptions=options.map(x=>x*(item.type==='battle'?m:1));fields.push('<div class="color-field '+c[2]+'"><label>'+c[1]+' 수량</label><select id="record'+c[0]+'"><option value="" disabled selected>받은 수량 선택</option>'+mOptions.map(x=>'<option value="'+x+'">'+fmt(x)+'개</option>').join('')+'</select></div>');}box.innerHTML=fields.join('')||'<div class="small">선택 가능한 보상 색상이 없습니다.</div>';}
+function renderRewardFields(item){const box=document.getElementById('recordRewardFields'),m=Number(item.recordMultiplier ?? document.getElementById('mult').value);box.style.gridTemplateColumns='repeat(auto-fit,minmax(140px,1fr))';if(item.sharedAmountChoices){box.innerHTML='<div class="color-field" style="grid-column:1/-1"><label>🔴🟢🔵🟡 네 색 모두 받을 수량</label><select id="recordSharedAmount"><option value="" disabled selected>수량 선택</option>'+item.sharedAmountChoices.map(x=>'<option value="'+x+'">'+fmt(x)+'개</option>').join('')+'</select></div>';return;}if(item.brockReward){const pool=item.brockReward.colors.map(key=>colors.find(c=>c[0]===key)).filter(Boolean),amounts=item.brockReward.amounts;box.innerHTML=renderReceivedColorChoices('recordBrockColor', pool.map(c=>c[0]))+'<div class="color-field"><label>받은 수량</label><select id="recordBrockAmount" disabled><option value="">먼저 색을 선택하세요</option></select></div>';document.getElementById('recordBrockColor').addEventListener('change',event=>{const amountSelect=document.getElementById('recordBrockAmount');amountSelect.innerHTML='<option value="">수량을 선택하세요</option>'+amounts.map(x=>'<option value="'+x+'">'+fmt(x)+'개</option>').join('');amountSelect.disabled=!event.target.value;});return;}if(item.maxOutcomes&&!item.custom){const pool=colors.map(c=>{const outcome=item.maxOutcomes.find(x=>Number(x[c[0]]||0)>0);return outcome?{key:c[0],amount:Number(outcome[c[0]])*(item.type==='battle'?m:1)}:null;}).filter(Boolean);box.innerHTML=renderReceivedColorChoices('recordRandomColor', pool.map(x=>x.key))+'<div class="color-field"><label>받은 수량</label><div id="recordRandomAmount" class="value">색을 고르면 표시됩니다</div></div>';document.getElementById('recordRandomColor').addEventListener('change',event=>{const chosen=pool.find(x=>x.key===event.target.value);document.getElementById('recordRandomAmount').textContent=chosen?fmt(chosen.amount)+'개'+(item.type==='battle'?' · 배수 '+m.toFixed(1)+'× 반영':''):'색을 고르면 표시됩니다';});return;}if(item.custom){box.innerHTML=colors.map(c=>'<div class="color-field '+c[2]+'"><label>'+c[1]+' 실제 받은 개수</label><input id="record'+c[0]+'" type="number" min="0" value="0"></div>').join('');return;}const fields=[];for(const c of colors){const lo=Number((item.minValues||item.values||{})[c[0]]||0),hi=Number((item.maxValues||item.values||{})[c[0]]||0);if(!lo&&!hi)continue;let options=(item.amountChoices&&item.amountChoices[c[0]])||((lo===hi)?[lo]:[lo,hi]);options=[...new Set(options.map(Number).filter(x=>x>0))].sort((a,b)=>a-b);if(!options.length)continue;const mOptions=options.map(x=>x*(item.type==='battle'?m:1));fields.push('<div class="color-field '+c[2]+'"><label>'+c[1]+' 수량</label><select id="record'+c[0]+'"><option value="" disabled selected>받은 수량 선택</option>'+mOptions.map(x=>'<option value="'+x+'">'+fmt(x)+'개</option>').join('')+'</select></div>');}box.innerHTML=fields.join('')||'<div class="small">선택 가능한 보상 색상이 없습니다.</div>';}
 function recordExamChoice(stage){
  const exam=examStages[stage];if(!exam||includeExams()||selectedChoices.some(item=>item.examStage===stage))return;
  const amounts={...exam.amounts};selectedChoices.push({id:String(nextSelectionId++),name:exam.name,type:'exam',examStage:stage,choiceKey:null,amounts,time:Date.now()});
@@ -3393,11 +3402,11 @@ document.getElementById('confirmRecordReward').addEventListener('click', () => {
     if (!item.sharedAmountChoices.includes(amount)) return fail('실제로 받은 수량을 선택하세요.');
     colors.forEach(c => amounts[c[0]] = amount);
   } else if (item.brockReward) {
-    const key = value('recordBrockColor'), amount = Number(value('recordBrockAmount'));
+    const key = receivedColor('recordBrockColor'), amount = Number(value('recordBrockAmount'));
     if (!item.brockReward.colors.includes(key) || !item.brockReward.amounts.includes(amount)) return fail('받은 색과 수량을 선택하세요.');
     amounts[key] = amount;
   } else if (item.maxOutcomes && !item.custom) {
-    const key = value('recordRandomColor');
+    const key = receivedColor('recordRandomColor');
     const outcome = item.maxOutcomes.find(reward => Number(reward[key]) > 0);
     if (!outcome) return fail('실제로 받은 색을 선택하세요.');
     const multiplier = item.type === 'battle' ? Number(item.recordMultiplier ?? document.getElementById('mult').value) : 1;
@@ -3445,6 +3454,12 @@ function getEditableChoice(entry) {
     || colors.some(([color]) => Number(item.minValues?.[color] || 0) !== Number(item.maxValues?.[color] || 0));
   return variable ? item : null;
 }
+function restoreReceivedColor(id, key) {
+  const input = document.querySelector('#' + id + ' input[value="' + key + '"]');
+  if (!input) return;
+  input.checked = true;
+  input.dispatchEvent(new Event('change', {bubbles:true}));
+}
 function openSelectionEdit(id) {
   const entry = selectedChoices.find(item => String(item.id) === String(id));
   const item = entry && getEditableChoice(entry);
@@ -3466,14 +3481,10 @@ function openSelectionEdit(id) {
   if (item.sharedAmountChoices) {
     document.getElementById('recordSharedAmount').value = String(entry.amounts.R);
   } else if (item.brockReward) {
-    const color = document.getElementById('recordBrockColor');
-    color.value = recordedColor || '';
-    color.dispatchEvent(new Event('change'));
+    restoreReceivedColor('recordBrockColor', recordedColor);
     document.getElementById('recordBrockAmount').value = String(entry.amounts[recordedColor] || '');
   } else if (item.maxOutcomes) {
-    const color = document.getElementById('recordRandomColor');
-    color.value = recordedColor || '';
-    color.dispatchEvent(new Event('change'));
+    restoreReceivedColor('recordRandomColor', recordedColor);
   } else {
     colors.forEach(([key]) => {
       const control = document.getElementById('record' + key);
@@ -3724,6 +3735,20 @@ update();
 </script><script id="themeToggleScript">
 (()=>{const button=document.getElementById('themeToggle'),key='pokemas-academy-calculator-theme';let dark=false;try{dark=localStorage.getItem(key)==='dark'}catch{}const apply=enabled=>{document.documentElement.dataset.theme=enabled?'dark':'light';button.textContent=enabled?'☀️':'🌙';button.setAttribute('aria-pressed',String(enabled));const label=enabled?'라이트 모드로 전환':'다크 모드로 전환';button.setAttribute('aria-label',label);button.title=label};apply(dark);button.addEventListener('click',()=>{dark=document.documentElement.dataset.theme!=='dark';apply(dark);try{localStorage.setItem(key,dark?'dark':'light')}catch{}})})();
 </script><script id="academyHomepageScript">
+function renderReceivedColorChoices(id, keys) {
+  const colors = {R: ['red', '빨강'], B: ['blue', '파랑'], G: ['green', '초록'], Y: ['yellow', '노랑']};
+  const choices = keys.map(key => {
+    const [asset, name] = colors[key];
+    return `<label><input type="radio" name="${id}" value="${key}"><span class="record-color-choice">` +
+      `<span class="buddy-orb-icon record-color-icon"><img src="assets/buddy-orbs/${asset}.png" alt="" draggable="false"></span>${name}</span></label>`;
+  }).join('');
+  return `<div class="color-field record-color-field" role="group" aria-labelledby="${id}Label">` +
+    `<span class="record-color-label" id="${id}Label">받은 색</span><div class="record-color-options" id="${id}">${choices}</div></div>`;
+}
+
+function receivedColor(id) {
+  return document.querySelector('#' + id + ' input:checked')?.value || '';
+}
 /* Presentation only: the existing Academy engine owns all rewards and ranking. */
 function refreshAcademyHomepage() {
   const summary = document.getElementById('boardFoldSummary');
